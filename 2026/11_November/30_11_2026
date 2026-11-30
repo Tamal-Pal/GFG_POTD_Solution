@@ -1,0 +1,47 @@
+
+class Solution {
+    public int countPaths(ArrayList<ArrayList<Integer>> adj, int u, int v) {
+        int n = adj.size();
+        int MOD = 1000000007;
+
+        int[] indegree = new int[n];
+        long[] dp = new long[n];
+
+        // Calculate indegree of every vertex
+        for (int i = 0; i < n; i++) {
+            for (int node : adj.get(i)) {
+                indegree[node]++;
+            }
+        }
+
+        // Number of ways to reach u from u
+        dp[u] = 1;
+
+        // Topological sort using Kahn's algorithm
+        Queue<Integer> queue = new LinkedList<>();
+
+        for (int i = 0; i < n; i++) {
+            if (indegree[i] == 0) {
+                queue.offer(i);
+            }
+        }
+
+        while (!queue.isEmpty()) {
+            int curr = queue.poll();
+
+            for (int next : adj.get(curr)) {
+
+                // Update number of paths
+                dp[next] = (dp[next] + dp[curr]) % MOD;
+
+                indegree[next]--;
+
+                if (indegree[next] == 0) {
+                    queue.offer(next);
+                }
+            }
+        }
+
+        return (int) dp[v];
+    }
+}
