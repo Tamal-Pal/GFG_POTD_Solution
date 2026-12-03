@@ -1,0 +1,43 @@
+
+class Solution {
+    public boolean isCyclic(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+
+        int[] vis = new int[V];
+
+        for (int i = 0; i < V; i++) {
+            if (vis[i] == 0) {
+                if (dfs(i, adj, vis)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private boolean dfs(int node, ArrayList<ArrayList<Integer>> adj, int[] vis) {
+        // Mark node as currently in recursion stack
+        vis[node] = 1;
+
+        for (int neighbor : adj.get(node)) {
+
+            // Back edge found
+            if (vis[neighbor] == 1) {
+                return true;
+            }
+
+            // Visit unvisited neighbor
+            if (vis[neighbor] == 0) {
+                if (dfs(neighbor, adj, vis)) {
+                    return true;
+                }
+            }
+        }
+
+        // Remove node from recursion stack
+        vis[node] = 2;
+
+        return false;
+    }
+}
