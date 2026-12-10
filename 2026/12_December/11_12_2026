@@ -1,0 +1,46 @@
+
+class Solution {
+    public int diameter(ArrayList<ArrayList<Integer>> adj) {
+        int n = adj.size();
+
+        int[] first = bfs(0, adj, n);
+        int[] second = bfs(first[0], adj, n);
+
+        return second[1];
+    }
+
+    private int[] bfs(int start,
+                      ArrayList<ArrayList<Integer>> adj,
+                      int n) {
+
+        boolean[] visited = new boolean[n];
+        Queue<Integer> q = new LinkedList<>();
+
+        q.offer(start);
+        visited[start] = true;
+
+        int farthestNode = start;
+        int maxDistance = 0;
+
+        int[] dist = new int[n];
+
+        while (!q.isEmpty()) {
+            int u = q.poll();
+
+            if (dist[u] > maxDistance) {
+                maxDistance = dist[u];
+                farthestNode = u;
+            }
+
+            for (int v : adj.get(u)) {
+                if (!visited[v]) {
+                    visited[v] = true;
+                    dist[v] = dist[u] + 1;
+                    q.offer(v);
+                }
+            }
+        }
+
+        return new int[]{farthestNode, maxDistance};
+    }
+}
