@@ -1,0 +1,69 @@
+
+class Solution {
+    int[] parent;
+    int[] rank;
+
+    int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);
+        }
+        return parent[x];
+    }
+
+    boolean union(int u, int v) {
+        int pu = find(u);
+        int pv = find(v);
+
+        // Already connected means cycle
+        if (pu == pv) {
+            return false;
+        }
+
+        if (rank[pu] < rank[pv]) {
+            parent[pu] = pv;
+        } else if (rank[pu] > rank[pv]) {
+            parent[pv] = pu;
+        } else {
+            parent[pv] = pu;
+            rank[pu]++;
+        }
+
+        return true;
+    }
+
+    public boolean isTree(int V, int[][] edges) {
+
+        // A tree must have exactly V-1 edges
+        if (edges.length != V - 1) {
+            return false;
+        }
+
+        parent = new int[V];
+        rank = new int[V];
+
+        for (int i = 0; i < V; i++) {
+            parent[i] = i;
+        }
+
+        // Detect cycles
+        for (int[] edge : edges) {
+            int u = edge[0];
+            int v = edge[1];
+
+            if (!union(u, v)) {
+                return false;
+            }
+        }
+
+        // Check connectivity
+        int root = find(0);
+
+        for (int i = 1; i < V; i++) {
+            if (find(i) != root) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
