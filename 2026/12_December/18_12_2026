@@ -1,66 +1,32 @@
 
 class Solution {
-    static class Node {
-        int vertex;
-        long dist;
-        ArrayList<Integer> path;
-
-        Node(int vertex, long dist, ArrayList<Integer> path) {
-            this.vertex = vertex;
-            this.dist = dist;
-            this.path = path;
-        }
-    }
 
     public ArrayList<Integer> shortestPath(
             ArrayList<ArrayList<ArrayList<Integer>>> adj,
             int src, int dest) {
 
-        int V = adj.size();
+        int n = adj.size();
 
-        long[] dist = new long[V + 1];
+        long[] dist = new long[n + 1];
         Arrays.fill(dist, Long.MAX_VALUE);
 
-        ArrayList<Integer>[] bestPath = new ArrayList[V + 1];
+        PriorityQueue<long[]> pq = new PriorityQueue<>(
+            (a, b) -> Long.compare(a[0], b[0])
+        );
 
-        PriorityQueue<Node> pq = new PriorityQueue<>((a, b) -> {
-            if (a.dist != b.dist) {
-                return Long.compare(a.dist, b.dist);
-            }
-
-            int n = Math.min(a.path.size(), b.path.size());
-
-            for (int i = 0; i < n; i++) {
-                if (!a.path.get(i).equals(b.path.get(i))) {
-                    return Integer.compare(
-                        a.path.get(i), b.path.get(i));
-                }
-            }
-
-            return Integer.compare(a.path.size(), b.path.size());
-        });
-
-        dist[src] = 0;
-
-        bestPath[src] = new ArrayList<>();
-        bestPath[src].add(src);
-
-        pq.offer(new Node(src, 0, bestPath[src]));
+        // Dijkstra from destination
+        dist[dest] = 0;
+        pq.offer(new long[]{0, dest});
 
         while (!pq.isEmpty()) {
 
-            Node curr = pq.poll();
+            long[] curr = pq.poll();
 
-            int u = curr.vertex;
+            long d = curr[0];
+            int u = (int) curr[1];
 
-            // Ignore outdated states
-            if (curr.dist != dist[u] ||
-                !curr.path.equals(bestPath[u])) {
+            if (d != dist[u]) {
                 continue;
-            }
-
-            if (u == dest) {
-                return curr.path;
             }
 
             for (ArrayList<Integer> edge : adj.get(u - 1)) {
@@ -68,47 +34,56 @@ class Solution {
                 int v = edge.get(0);
                 int w = edge.get(1);
 
-                long newDist = curr.dist + w;
+                long nd = d + w;
 
-                if (newDist <= dist[v]) {
-
-                    ArrayList<Integer> newPath =
-                        new ArrayList<>(curr.path);
-
-                    newPath.add(v);
-
-                    if (newDist < dist[v] ||
-                        bestPath[v] == null ||
-                        lexicographicallySmaller(
-                            newPath, bestPath[v])) {
-
-                        dist[v] = newDist;
-                        bestPath[v] = newPath;
-
-                        pq.offer(new Node(v, newDist, newPath));
-                    }
+                if (nd < dist[v]) {
+                    dist[v] = nd;
+                    pq.offer(new long[]{nd, v});
                 }
             }
         }
 
-        ArrayList<Integer> result = new ArrayList<>();
-        result.add(-1);
-
-        return result;
-    }
-
-    private boolean lexicographicallySmaller(
-            ArrayList<Integer> a,
-            ArrayList<Integer> b) {
-
-        int n = Math.min(a.size(), b.size());
-
-        for (int i = 0; i < n; i++) {
-            if (!a.get(i).equals(b.get(i))) {
-                return a.get(i) < b.get(i);
-            }
+        // No path exists
+        if (dist[src] == Long.MAX_VALUE) {
+            ArrayList<Integer> ans = new ArrayList<>();
+            ans.add(-1);
+            return ans;
         }
 
-        return a.size() < b.size();
+        // Reconstruct lexicographically smallest path
+        ArrayList<Integer> ans = new ArrayList<>();
+        int u = src;
+
+        ans.add(u);
+
+        while (u != dest) {
+
+            int next = -1;
+
+            for (ArrayList<Integer> edge : adj.get(u - 1)) {
+
+                int v = edge.get(0);
+                int w = edge.get(1);
+
+                if (dist[v] != Long.MAX_VALUE &&
+                    dist[u] == (long) w + dist[v]) {
+
+                    if (next == -1 || v < next) {
+                        next = v;
+                    }
+                }
+            }
+
+            if (next == -1) {
+                ArrayList<Integer> res = new ArrayList<>();
+                res.add(-1);
+                return res;
+            }
+
+            u = next;
+            ans.add(u);
+        }
+
+        return ans;
     }
 }
