@@ -1,0 +1,28 @@
+
+class Solution {
+    public int longestEqualK(int[] arr, int k) {
+        int left = 0;
+        int maxLen = 0;
+        long sum = 0;
+        int maxElement = 0;
+
+        for (int right = 0; right < arr.length; right++) {
+            sum += arr[right];
+            maxElement = Math.max(maxElement, arr[right]);
+
+            while ((long) (right - left + 1) * maxElement - sum > k) {
+                sum -= arr[left];
+                left++;
+
+                maxElement = 0;
+                for (int i = left; i <= right; i++) {
+                    maxElement = Math.max(maxElement, arr[i]);
+                }
+            }
+
+            maxLen = Math.max(maxLen, right - left + 1);
+        }
+
+        return maxLen;
+    }
+}
