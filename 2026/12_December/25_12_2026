@@ -1,0 +1,59 @@
+
+class Solution {
+    static final long MOD = 1000000007L;
+
+    long[] tree;
+
+    void update(int node, int start, int end, int idx, long val) {
+        if (start == end) {
+            tree[node] = val;
+            return;
+        }
+
+        int mid = (start + end) / 2;
+
+        if (idx <= mid) {
+            update(node * 2, start, mid, idx, val);
+        } else {
+            update(node * 2 + 1, mid + 1, end, idx, val);
+        }
+
+        tree[node] = (tree[node * 2] * tree[node * 2 + 1]) % MOD;
+    }
+
+    long query(int node, int start, int end, int l, int r) {
+        if (l > end || r < start) return 1;
+
+        if (l <= start && end <= r) {
+            return tree[node];
+        }
+
+        int mid = (start + end) / 2;
+
+        long left = query(node * 2, start, mid, l, r);
+        long right = query(node * 2 + 1, mid + 1, end, l, r);
+
+        return (left * right) % MOD;
+    }
+
+    public int findNthTerm(int n, int[] arr) {
+        int k = arr.length;
+
+        if (n < k) return (int)(arr[n] % MOD);
+
+        tree = new long[4 * (n + 1)];
+
+        for (int i = 0; i < k; i++) {
+            update(1, 0, n, i, arr[i] % MOD);
+        }
+
+        long ans = 0;
+
+        for (int i = k; i <= n; i++) {
+            ans = query(1, 0, n, i - k, i - 1);
+            update(1, 0, n, i, ans);
+        }
+
+        return (int) ans;
+    }
+}
