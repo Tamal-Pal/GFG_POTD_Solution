@@ -1,0 +1,27 @@
+class Solution {
+    public int[] bitonicArray(int n, int l, int r) {
+        long span = (long) r - l;
+
+        long minP = Math.max(1L, (n - 1L) - span);
+        long maxP = Math.min(n - 2L, span);
+
+        if (minP > maxP) {
+            return new int[]{-1};
+        }
+
+        int p = (int) minP;
+        int[] arr = new int[n];
+
+        // Strictly increasing up to peak r at index p
+        for (int i = 0; i <= p; i++) {
+            arr[i] = r - (p - i);
+        }
+
+        // Strictly decreasing from peak r after index p
+        for (int i = p + 1; i < n; i++) {
+            arr[i] = r - (i - p);
+        }
+
+        return arr;
+    }
+}
